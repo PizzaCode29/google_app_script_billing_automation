@@ -1,0 +1,105 @@
+<script>
+  let dashboardData = { contractors: [], payments: [], invoices: [] };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    google.script.run.withSuccessHandler(initUi).getDashboardData();
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('invoiceDate').value = today;
+    document.getElementById('dueDate').value = today;
+    document.getElementById('workDate').value = today;
+    document.getElementById('reportMonth').value = today.slice(0, 7);
+  });
+
+  function initUi(data) {
+    dashboardData = data;
+    const select = document.getElementById('contractorId');
+    select.innerHTML = '<option value="">Select contractor</option>' +
+      data.contractors.map(c => `<option value="${c.ContractorId}">${c.Name} (${c.ContractorId})</option>`).join('');
+  }
+
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function getPaymentPayload() {
+    return {
+      contractorId: document.getElementById('contractorId').value,
+      workDate: document.getElementById('workDate').value,
+      hours: document.getElementById('hours').value,
+      rateOverride: document.getElementById('rateOverride').value,
+      expenseAmount: document.getElementById('expenseAmount').value,
+      bonusAmount: document.getElementById('bonusAmount').value,
+      deductionAmount: document.getElementById('deductionAmount').value,
+      supportingDocUrl: document.getElementById('supportingDocUrl').value,
+      notes: document.getElementById('notes').value
+    };
+  }
+
+  function previewCalculation() {
+    clearErrors('paymentErrors');
+    google.script.run
+      .withSuccessHandler(result => {
+        document.getElementById('paymentPreview').innerText =
+          `Labor: ${result.laborAmount}\nGross: ${result.grossAmount}\nNet: ${result.netAmount}\nRate Applied: ${result.rateApplied}`;
+      })
+      .withFailureHandler(err => showErrors('paymentErrors', [err.message]))
+      .calculatePayment_(getPaymentPayload());
+  }
+
+  function savePayment() {
+    clearErrors('paymentErrors');
+    google.script.run
+      .withSuccessHandler(result => {
+        if (!result.success) return showErrors('paymentErrors', result.errors || ['Unable to save payment.']);
+        document.getElementById('paymentPreview').innerText =
+          `Saved payment ${result.data.EntryId}\nGross: ${result.data.GrossAmount}\nNet: ${result.data.NetAmount}`;
+      })
+      .withFailureHandler(err => showErrors('paymentErrors', [err.message]))
+      .savePaymentEntry(getPaymentPayload());
+  }
+
+  function saveInvoice() {
+    clearErrors('invoiceErrors');
+    const payload = {
+      invoiceType: document.getElementById('invoiceType').value,
+      referenceEntryId: document.getElementById('referenceEntryId').value,
+      counterparty: document.getElementById('counterparty').value,
+      invoiceDate: document.getElementById('invoiceDate').value,
+      dueDate: document.getElementById('dueDate').value,
+      amount: document.getElementById('invoiceAmount').value,
+      documentUrl: document.getElementById('documentUrl').value
+    };
+
+    google.script.run
+      .withSuccessHandler(result => {
+        if (!result.success) return showErrors('invoiceErrors', result.errors || ['Unable to create invoice.']);
+        showErrors('invoiceErrors', [`Invoice created: ${result.data.InvoiceId}`]);
+      })
+      .withFailureHandler(err => showErrors('invoiceErrors', [err.message]))
+      .createInvoice(payload);
+  }
+
+  function generateReport() {
+    const month = document.getElementById('reportMonth').value;
+    google.script.run
+      .withSuccessHandler(result => {
+        const lines = result.metrics.map(m => `${m.metric}: ${m.value}`);
+        document.getElementById('reportOutput').innerText = lines.join('\n');
+      })
+      .withFailureHandler(err => {
+        document.getElementById('reportOutput').innerText = err.message;
+      })
+      .generateMonthlyReport(month);
+  }
+
+  function showErrors(id, errors) {
+    document.getElementById(id).innerText = (errors || []).join('\n');
+  }
+
+  function clearErrors(id) {
+    document.getElementById(id).innerText = '';
+  }
+</script>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('Stylesheet'); ?>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Billing and Reporting Automation</h1>
+      <p class="sub">Apps Script admin interface for payments, invoices, and monthly finance reporting.</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('payments')">Payments</button>
+        <button class="tab-btn" onclick="showTab('invoices')">Invoices</button>
+        <button class="tab-btn" onclick="showTab('reports')">Reports</button>
+      </div>
+
+      <section id="payments" class="tab active">
+        <div class="card">
+          <h2>Contractor Payment Entry</h2>
+          <div id="paymentErrors" class="errors"></div>
+          <div class="grid">
+            <label>Contractor
+              <select id="contractorId"></select>
+            </label>
+            <label>Work Date
+              <input type="date" id="workDate">
+            </label>
+            <label>Hours
+              <input type="number" id="hours" step="0.25" min="0">
+            </label>
+            <label>Rate Override
+              <input type="number" id="rateOverride" step="0.01" min="0">
+            </label>
+            <label>Expense Amount
+              <input type="number" id="expenseAmount" step="0.01" min="0">
+            </label>
+            <label>Bonus Amount
+              <input type="number" id="bonusAmount" step="0.01" min="0">
+            </label>
+            <label>Deduction Amount
+              <input type="number" id="deductionAmount" step="0.01" min="0">
+            </label>
+            <label>Supporting Doc URL
+              <input type="url" id="supportingDocUrl" placeholder="https://drive.google.com/...">
+            </label>
+          </div>
+          <label>Notes
+            <textarea id="notes" rows="4"></textarea>
+          </label>
+          <div class="actions">
+            <button onclick="previewCalculation()">Preview Calculation</button>
+            <button onclick="savePayment()">Save Payment</button>
+          </div>
+          <div id="paymentPreview" class="preview"></div>
+        </div>
+      </section>
+
+      <section id="invoices" class="tab">
+        <div class="card">
+          <h2>Invoice Generation</h2>
+          <div id="invoiceErrors" class="errors"></div>
+          <div class="grid">
+            <label>Invoice Type
+              <select id="invoiceType">
+                <option value="AP">AP</option>
+                <option value="AR">AR</option>
+              </select>
+            </label>
+            <label>Reference Entry ID
+              <input type="text" id="referenceEntryId">
+            </label>
+            <label>Counterparty
+              <input type="text" id="counterparty">
+            </label>
+            <label>Invoice Date
+              <input type="date" id="invoiceDate">
+            </label>
+            <label>Due Date
+              <input type="date" id="dueDate">
+            </label>
+            <label>Amount
+              <input type="number" id="invoiceAmount" step="0.01" min="0">
+            </label>
+            <label>Document URL
+              <input type="url" id="documentUrl">
+            </label>
+          </div>
+          <div class="actions">
+            <button onclick="saveInvoice()">Create Invoice</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="tab">
+        <div class="card">
+          <h2>Monthly Reporting</h2>
+          <div class="grid compact">
+            <label>Report Month
+              <input type="month" id="reportMonth">
+            </label>
+          </div>
+          <div class="actions">
+            <button onclick="generateReport()">Generate Report</button>
+          </div>
+          <div id="reportOutput" class="preview"></div>
+        </div>
+      </section>
+    </div>
+
+    <?!= include('JavaScript'); ?>
+  </body>
+</html>
